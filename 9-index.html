@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<title>فواتير ومخزن المحل</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f4f6;color:#111;font-size:18px;padding-bottom:130px}
+header{background:#0f766e;color:#fff;padding:12px 16px;font-weight:700;font-size:20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+#net{font-size:13px;font-weight:400;background:#064e46;padding:3px 10px;border-radius:12px}
+main{padding:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccc;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:14px 4px;font-size:17px;font-family:inherit;color:#555}
+nav button.on{color:#0f766e;font-weight:700;border-top:4px solid #0f766e;padding-top:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:20px;font-weight:700;font-family:inherit;background:#0f766e;color:#fff;margin:8px 0}
+.btn.sec{background:#fff;color:#0f766e;border:2px solid #0f766e}
+.btn.red{background:#b91c1c}
+.btn.small{display:inline-block;width:auto;padding:8px 14px;font-size:16px;margin:0}
+.card{background:#fff;border-radius:12px;padding:12px;margin:8px 0;box-shadow:0 1px 2px #0002}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:12px 6px;font-size:17px;font-family:inherit;min-height:64px}
+.grid button small{display:block;color:#0f766e;font-weight:700}
+.qty button{width:44px;height:44px;border-radius:50%;border:1px solid #0f766e;background:#fff;font-size:24px;color:#0f766e}
+.qty span{display:inline-block;min-width:30px;text-align:center;font-weight:700}
+.total{font-size:28px;font-weight:800;color:#0f766e}
+input{width:100%;padding:12px;font-size:18px;border:1px solid #94a3b8;border-radius:10px;margin:4px 0 10px;font-family:inherit;direction:rtl}
+label{font-size:15px;color:#475569}
+.low{color:#b91c1c;font-weight:700}
+.big{font-size:34px;font-weight:800;color:#0f766e}
+#scan{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column}
+#scan video{flex:1;width:100%;object-fit:cover;min-height:0}
+#scan .bar{padding:12px;background:#111;color:#fff;text-align:center}
+#toast{pointer-events:none;position:fixed;bottom:96px;left:12px;right:12px;background:#111d;color:#fff;padding:12px;border-radius:12px;text-align:center;z-index:30;display:none}
+#dlg{position:fixed;inset:0;background:#0009;z-index:25;display:none;align-items:flex-end}
+#dlg .box{background:#fff;width:100%;padding:16px 16px 28px;border-radius:20px 20px 0 0;max-height:90vh;overflow:auto}
+#scanres{position:absolute;left:0;right:0;top:0;bottom:130px;background:#0f766eef;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:2}#scanres .ok{font-size:64px}#scanres .nm{font-size:26px;font-weight:800;margin:8px 0}#scanres .btn{background:#fff;color:#0f766e;max-width:320px}.hint{background:#fef3c7;color:#92400e;border-radius:10px;padding:10px;margin:8px 0}.step{display:flex;gap:10px;align-items:center;margin:10px 0}.step b{background:#0f766e;color:#fff;border-radius:50%;min-width:32px;height:32px;display:flex;align-items:center;justify-content:center}.aim{position:absolute;top:30%;left:10%;right:10%;height:25%;border:3px solid #22d3ee;border-radius:12px;pointer-events:none}
+
+#invprint{position:fixed;inset:0;background:#e5e7eb;z-index:40;display:none;overflow:auto}
+#invprint .bar{position:sticky;top:0;background:#fff;padding:8px;display:flex;gap:8px;border-bottom:1px solid #ccc}
+#invprint .bar .btn{margin:0;flex:1;padding:12px;font-size:18px}
+.sheet{background:#fff;margin:10px;padding:16px;border-radius:6px;color:#000}
+.sheet h1{margin:0 0 4px;font-size:24px;text-align:center}
+.sheet .meta{display:flex;justify-content:space-between;font-size:15px;margin:10px 0;flex-wrap:wrap;gap:4px}
+.sheet table{width:100%;border-collapse:collapse;font-size:16px}
+.sheet th,.sheet td{border:1px solid #444;padding:6px;text-align:center}
+.sheet th{background:#eee}
+.sheet td.n{text-align:right}
+.sheet .tot{margin-top:12px;font-size:22px;font-weight:800;text-align:left;direction:rtl}
+.sheet .thx{margin-top:18px;text-align:center;font-size:14px;color:#444}
+.cta{background:#fff7ed;border:2px solid #ea580c;border-radius:14px;padding:12px;margin:14px 0}
+.cta p{margin:0 0 8px;font-size:15px;color:#7c2d12}
+.cta .btn{background:#ea580c;font-size:18px;margin:0}
+.ft{text-align:center;font-size:13px;color:#64748b;margin:14px 0}
+textarea{width:100%;padding:12px;font-size:18px;border:1px solid #94a3b8;border-radius:10px;margin:4px 0 10px;font-family:inherit;direction:rtl;min-height:70px}
+@page{margin:12mm}
+@media print{body>*:not(#invprint){display:none!important}#invprint{position:static!important;display:block!important;background:#fff!important;overflow:visible}#invprint .bar{display:none!important}.sheet{margin:0;padding:0;border-radius:0}body{padding:0!important;background:#fff!important}}
+</style>
+</head>
+<body>
+<header><span>فواتير ومخزن المحل</span><span id="net"></span></header>
+<main id="main"></main>
+<nav id="nav">
+<button data-t="sale" class="on">بيع</button><button data-t="prods">المنتجات</button><button data-t="inv">فواتير</button><button data-t="today">اليوم</button>
+</nav>
+<div id="scan"><div class="aim"></div><video id="vid" playsinline muted></video><div id="scanres"><div class="ok">✔</div><div class="nm" id="resnm"></div><div id="resqty"></div><button class="btn" id="scannext">📷 امسح المنتج التالي</button></div><div class="bar"><div id="scanmsg">وجّه الكاميرا على الباركود</div><div id="scanhint" class="hint" style="display:none"></div><button class="btn sec small" id="manual" style="margin:4px">اكتب الباركود بإيدك</button> <button class="btn red small" id="scanclose" style="margin:4px">إنهاء</button></div></div>
+<div id="dlg"><div class="box" id="dlgbox"></div></div>
+<div id="invprint"></div>
+<div id="toast"></div>
+<script src="zxing.js" defer></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+/* ---------- storage: IndexedDB, all on the phone ---------- */
+let DB;
+function open(){return new Promise((ok,no)=>{const r=indexedDB.open("kashir",1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("products",{keyPath:"code"});d.createObjectStore("sales",{keyPath:"id",autoIncrement:true});};
+ r.onsuccess=()=>{DB=r.result;ok()};r.onerror=()=>no(r.error)})}
+const tx=(s,m="readonly")=>DB.transaction(s,m).objectStore(s);
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const allProducts=()=>req(tx("products").getAll());
+const getProduct=c=>req(tx("products").get(c));
+const putProduct=p=>req(tx("products","readwrite").put(p));
+const delProduct=c=>req(tx("products","readwrite").delete(c));
+const allSales=()=>req(tx("sales").getAll());
+const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const money=n=>AR(Math.round(n*100)/100)+" ج";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
+function toast(m){const t=$("#toast");if(!m){t.style.display="none";return}t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",1800)}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();o.frequency.value=1000;o.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},120)}catch(e){}if(navigator.vibrate)navigator.vibrate(60)}
+
+/* ---------- state ---------- */
+let tab="sale", cart={}, ov={}; // ov: per-sale price override // code -> qty
+function dayStart(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+
+/* ---------- sale screen ---------- */
+async function viewSale(){
+ const ps=await allProducts(); const by={};ps.forEach(p=>by[p.code]=p);
+ let sum=0,html='<button class="btn" id="scanbtn">📷 امسح باركود</button>';
+ const lines=Object.keys(cart).filter(c=>by[c]);
+ if(lines.length){html+='<div class="card">';
+  for(const c of lines){const p=by[c],q=cart[c],pr=(ov[c]!=null?ov[c]:p.price);sum+=pr*q;
+   html+=`<div class="row" style="margin:6px 0"><div>${esc(p.name)}<br><button class="btn sec small" data-pr="${esc(c)}" style="padding:4px 10px;font-size:15px;margin:2px 0">${money(pr)} ✎</button>${ov[c]!=null?' <small>(سعر خاص)</small>':''}${q>p.stock?'<br><span class="low">⚠ المخزون '+AR(p.stock)+' بس</span>':''}</div>
+   <div class="qty"><button data-m="${esc(c)}">−</button><span>${AR(q)}</span><button data-p="${esc(c)}">+</button></div></div>`}
+  html+=`<hr><div class="row"><b>الإجمالي</b><span class="total" id="carttotal">${money(sum)}</span></div>
+  <label>اسم العميل (اختياري)</label><input id="cust" value="${esc(cust)}"><button class="btn" id="invbtn">🧾 إصدار فاتورة وطباعة</button><button class="btn sec" id="done">تم البيع بدون فاتورة ✔</button><button class="btn sec" id="clear">إلغاء</button></div>`}
+ if(ps.length){html+='<h3>أو اختار منتج</h3><div class="grid">'+ps.map(p=>`<button data-add="${esc(p.code)}">${esc(p.name)}<small>${money(p.price)}</small></button>`).join("")+'</div>'}
+ else html+='<div class="card"><h3 style="margin-top:0">أهلاً! جهّز أول منتج في دقيقة</h3><div class="step"><b>١</b><span>دوس «امسح باركود» ووجّه الكاميرا على علبة أي منتج.</span></div><div class="step"><b>٢</b><span>اكتب اسمه وسعره وكميته (مرة واحدة بس).</span></div><div class="step"><b>٣</b><span>بعد كده كل ما تمسح نفس الباركود بيتضاف للفاتورة لوحده.</span></div><div class="hint">التطبيق شغال من غير نت، والبيانات محفوظة على موبايلك بس.</div><button class="btn sec" id="firstp">+ أضف منتج بدون باركود</button></div>';
+ $("#main").innerHTML=html;
+ $("#scanbtn").onclick=startScan;if($("#firstp"))$("#firstp").onclick=()=>productForm({},true);
+ document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addToCart(b.dataset.add));
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{cart[b.dataset.p]++;render()});
+ document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const c=b.dataset.m;if(--cart[c]<=0){delete cart[c];delete ov[c]}render()});
+ document.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>priceDlg(b.dataset.pr,by[b.dataset.pr]));if($("#done")){$("#done").onclick=()=>checkout(false);$("#invbtn").onclick=()=>checkout(true);$("#cust").oninput=e=>{cust=e.target.value}} if($("#clear"))$("#clear").onclick=()=>{cart={};ov={};render()};
+}
+function addToCart(code){cart[code]=(cart[code]||0)+1;render()}
+function priceDlg(c,p){$("#dlg").style.display="flex";$("#dlgbox").innerHTML=`<h3>${esc(p.name)}</h3><div>السعر العادي: ${money(p.price)}. التغيير هنا للبيعة دي بس ومش بيغيّر المنتج.</div><label>سعر القطعة دلوقتي</label><input id="po" inputmode="decimal" value="${ov[c]!=null?ov[c]:p.price}"><button class="btn" id="po_ok">تطبيق</button><button class="btn sec" id="po_reset">الرجوع للسعر العادي</button>`;
+ $("#po_ok").onclick=()=>{const v=parseFloat(norm($("#po").value));if(isNaN(v)||v<0){toast("اكتب سعر صحيح");return}ov[c]=v;$("#dlg").style.display="none";render()};
+ $("#po_reset").onclick=()=>{delete ov[c];$("#dlg").style.display="none";render()}}
+async function checkout(inv){
+ const over=[];
+ for(const c of Object.keys(cart)){const p=await getProduct(c);if(p&&cart[c]>p.stock)over.push(p.name+" (المخزون "+AR(p.stock)+"، المطلوب "+AR(cart[c])+")")}
+ if(over.length&&!confirm("تنبيه: الكمية أكبر من المخزون المسجل:\n"+over.join("\n")+"\nتكمّل البيع برضه؟ (المخزون هيبقى صفر)"))return;
+ const items=[];let total=0;
+ for(const c of Object.keys(cart)){const p=await getProduct(c);if(!p)continue;const q=cart[c],pr=(ov[c]!=null?ov[c]:p.price);
+  items.push({code:c,name:p.name,price:pr,qty:q});total+=pr*q;
+  p.stock=Math.max(0,p.stock-q);await putProduct(p)}
+ if(!items.length)return;
+ const rec={ts:Date.now(),items,total,no:nextNo(),cust:cust.trim()};rec.id=await req(tx("sales","readwrite").add(rec));
+ cart={};ov={};cust="";render();if(inv)showInvoice(rec);else toast("تم البيع: "+money(total));
+}
+
+/* ---------- scanning ---------- */
+let scanning=false,paused=false,stream=null,startT=0;
+function camErr(e){const n=e&&e.name;
+ const m=n==="NotAllowedError"||n==="SecurityError"?"الكاميرا مقفولة. اسمح للموقع باستخدام الكاميرا من إعدادات المتصفح (أيقونة القفل جنب الرابط)، وبعدين جرّب تاني. وتقدر تضيف المنتجات بالكتابة في الوقت ده.":n==="NotFoundError"?"مفيش كاميرا في الجهاز ده. استخدم الاختيار من القايمة.":"الكاميرا مش بتشتغل دلوقتي. اقفل أي تطبيق بيستخدمها وجرّب تاني.";
+ showMsg(m)}
+function showMsg(m){$("#dlg").style.display="flex";$("#dlgbox").innerHTML='<h3>تنبيه</h3><p>'+esc(m)+'</p><button class="btn" id="m_ok">تمام</button>';$("#m_ok").onclick=()=>{$("#dlg").style.display="none"}}
+async function startScan(){
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){showMsg("الكاميرا بتشتغل بس لو الصفحة مفتوحة من رابط آمن (https). افتح الرابط الأصلي، أو استخدم الاختيار من القايمة.");return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false})}
+ catch(e){camErr(e);return}
+ const v=$("#vid");v.srcObject=stream;await v.play();$("#scan").style.display="flex";scanning=true;paused=false;startT=Date.now();
+ $("#scanres").style.display="none";$("#scanmsg").textContent="وجّه الكاميرا على الباركود";$("#scanhint").style.display="none";
+ let det=null;
+ if("BarcodeDetector" in window){try{det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"]})}catch(e){}}
+ let zx=null;if(!det&&window.ZXing){const h=new Map();h.set(ZXing.DecodeHintType.TRY_HARDER,true);zx=new ZXing.MultiFormatReader();zx.setHints(h)}
+ const cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+ (async function loop(){
+  while(scanning){
+   try{
+    if(!paused&&v.videoWidth){
+     let code=null;
+     if(det){const r=await det.detect(v);if(r.length)code=r[0].rawValue}
+     else if(zx){cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);
+      const lum=new ZXing.HTMLCanvasElementLuminanceSource(cv);const bm=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum));
+      try{code=zx.decode(bm).getText()}catch(e){}}
+     if(code){paused=true;await onCode(code)}
+     else if(Date.now()-startT>8000){const h=$("#scanhint");h.style.display="block";h.textContent="مش قادر أقرأ الباركود. قرّب أو بعّد شوية، حط ضوء، وخلّي الباركود أفقي. أو اكتبه بإيدك."}
+    }
+   }catch(e){}
+   await new Promise(r=>setTimeout(r,150));
+  }})();
+}
+function stopScan(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("#scan").style.display="none";render()}
+$("#scanclose").onclick=stopScan;
+$("#scannext").onclick=()=>{$("#scanres").style.display="none";$("#scanmsg").textContent="وجّه الكاميرا على الباركود";startT=Date.now();paused=false};
+$("#manual").onclick=()=>{paused=true;$("#dlg").style.display="flex";$("#dlgbox").innerHTML='<h3>اكتب الباركود</h3><input id="mc" inputmode="numeric" placeholder="الأرقام اللي تحت الباركود"><button class="btn" id="mgo">إضافة</button><button class="btn sec" id="mx">رجوع</button>';$("#mx").onclick=()=>{$("#dlg").style.display="none";paused=false};$("#mgo").onclick=async()=>{const c=norm($("#mc").value);if(!c)return;$("#dlg").style.display="none";await onCode(c)}};
+async function onCode(code){
+ code=norm(code);const p=await getProduct(code);beep();
+ if(p){cart[code]=(cart[code]||0)+1;
+  $("#resnm").textContent=p.name;$("#resqty").textContent="اتضاف للفاتورة (العدد: "+AR(cart[code])+")  ·  "+money(p.price);$("#scanres").style.display="flex";$("#scanmsg").textContent="✔ تم تسجيل المنتج"}
+ else{scanning=false;stopScan();productForm({code},true,true)}
+}
+
+/* ---------- products ---------- */
+async function viewProds(){
+ const ps=await allProducts();
+ $("#main").innerHTML='<button class="btn" id="newp">+ منتج جديد</button>'+
+ (ps.length?ps.map(p=>`<div class="card row" data-e="${esc(p.code)}"><div><b>${esc(p.name)}</b><br><small>باركود ${esc(p.code)}</small></div><div style="text-align:left">${money(p.price)}<br><span class="${p.stock<=p.low?'low':''}">مخزون ${AR(p.stock)}</span></div></div>`).join(""):'<div class="card">لسه مفيش منتجات.</div>')+
+ '<button class="btn sec" id="exp">📤 نسخة احتياطية (إرسال/تنزيل)</button><button class="btn sec" id="imp">استرجاع نسخة احتياطية</button><input type="file" id="file" accept=".json" style="display:none">';
+ $("#newp").onclick=()=>productForm({},true);
+ document.querySelectorAll("[data-e]").forEach(d=>d.onclick=async()=>productForm(await getProduct(d.dataset.e),false));
+ $("#exp").onclick=shareBackup;$("#imp").onclick=restoreInput;bindRestore();
+}
+function productForm(p,isNew,unk){
+ $("#dlg").style.display="flex";
+ $("#dlgbox").innerHTML=`<h3>${isNew&&!p.name?'منتج جديد':'تعديل منتج'}</h3>${unk?'<div class="hint">الباركود ده لسه مش متسجل. اكتب اسم المنتج وسعره مرة واحدة، وبعد كده هيتقرأ لوحده.</div>':''}
+ <label>الاسم</label><input id="f_name" value="${esc(p.name||"")}">
+ <label>الباركود (اكتبه أو امسحه)</label><input id="f_code" inputmode="numeric" value="${esc(p.code||"")}" ${isNew?"":"readonly"}>
+ <label>سعر البيع (جنيه)</label><input id="f_price" inputmode="decimal" value="${p.price??""}">
+ <label>الكمية في المخزون</label><input id="f_stock" inputmode="numeric" value="${p.stock??""}">
+ <label>نبهني لما الكمية توصل لـ</label><input id="f_low" inputmode="numeric" value="${p.low??5}">
+ <button class="btn" id="f_save">حفظ</button><button class="btn sec" id="f_cancel">إلغاء</button>${isNew?"":'<button class="btn red" id="f_del">حذف المنتج</button>'}`;
+ $("#f_cancel").onclick=()=>{$("#dlg").style.display="none"};
+ if($("#f_del"))$("#f_del").onclick=async()=>{if(confirm("تحذف المنتج؟")){await delProduct(p.code);$("#dlg").style.display="none";render()}};
+ $("#f_save").onclick=async()=>{
+  const name=$("#f_name").value.trim(),code=norm($("#f_code").value)||("P"+Date.now()),price=parseFloat(norm($("#f_price").value)),stock=parseInt(norm($("#f_stock").value)||"0"),low=parseInt(norm($("#f_low").value)||"5");
+  if(!name||isNaN(price)){toast("اكتب الاسم والسعر");return}
+  if(isNew&&await getProduct(code)){toast("الباركود ده متسجل قبل كده");return}
+  await putProduct({code,name,price,stock:isNaN(stock)?0:stock,low:isNaN(low)?5:low});
+  $("#dlg").style.display="none";toast("اتحفظ");render()};
+}
+
+/* ---------- backup / share ---------- */
+async function shareBackup(){
+ const d=JSON.stringify({v:1,at:Date.now(),products:await allProducts(),sales:await allSales()});
+ const name="kashir-backup-"+new Date().toISOString().slice(0,10)+".json";
+ const f=new File([d],name,{type:"application/json"});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"نسخة احتياطية كاشير"});localStorage.setItem("lastBackup",Date.now());toast("اتبعتت");render();return}}catch(e){if(e&&e.name==="AbortError")return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([d],{type:"application/json"}));a.download=name;a.click();localStorage.setItem("lastBackup",Date.now());toast("اتنزل الملف: "+name);render()}
+async function shareReport(){
+ const ss=(await allSales()).filter(s=>s.ts>=dayStart());const total=ss.reduce((a,s)=>a+s.total,0);
+ const agg={};ss.forEach(s=>s.items.forEach(i=>agg[i.name]=(agg[i.name]||0)+i.qty));
+ const t="تقرير يوم "+new Date().toLocaleDateString("ar-EG")+"\nإجمالي المبيعات: "+money(total)+"\nعدد العمليات: "+AR(ss.length)+"\n"+Object.keys(agg).map(k=>"- "+k+" × "+AR(agg[k])).join("\n");
+ try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(t);toast("اتنسخ التقرير، الصقه في واتساب")}catch(e){showMsg(t)}}
+function bindRestore(){$("#file").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());for(const p of d.products)await putProduct(p);const have=new Set((await allSales()).map(x=>x.ts));for(const x of d.sales){if(have.has(x.ts))continue;delete x.id;await req(tx("sales","readwrite").add(x))}toast("تم الاسترجاع");render()}catch(x){toast("الملف مش صالح")}}}
+function restoreInput(){$("#file").click()}
+/* ---------- wake lock ---------- */
+let wl=null;async function keepAwake(){try{if("wakeLock" in navigator&&document.visibilityState==="visible"&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){}}
+document.addEventListener("visibilitychange",keepAwake);
+/* ---------- today ---------- */
+async function viewToday(){
+ const ss=(await allSales()).filter(s=>s.ts>=dayStart()),ps=await allProducts();
+ const total=ss.reduce((a,s)=>a+s.total,0),n=ss.reduce((a,s)=>a+s.items.reduce((x,i)=>x+i.qty,0),0);
+ const low=ps.filter(p=>p.stock<=p.low).sort((a,b)=>a.stock-b.stock);
+ const lb=+localStorage.getItem("lastBackup")||0,old=!lb||Date.now()-lb>7*864e5,nb=old&&(ps.length||ss.length);
+ $("#main").innerHTML=(nb?'<div class="hint">⚠ مفيش نسخة احتياطية حديثة. لو مسحت بيانات المتصفح أو غيّرت الموبايل كل المبيعات بتضيع. دوس «ابعت نسخة احتياطية» تحت.</div>':'')+`<div class="card"><div>إجمالي مبيعات النهارده</div><div class="big" id="daytotal">${money(total)}</div><small>${AR(ss.length)} عملية بيع، ${AR(n)} قطعة</small></div>
+ <div class="card"><b>قرب يخلص</b>${low.length?low.map(p=>`<div class="row" style="margin-top:8px"><span>${esc(p.name)}</span><span class="low">${AR(p.stock)} متبقي</span></div>`).join(""):'<div>مفيش حاجة قربت تخلص</div>'}</div>
+ <div class="card"><b>احمي بياناتك</b><div id="bk"></div><button class="btn" id="bkshare">📤 ابعت نسخة احتياطية (واتساب)</button><button class="btn sec" id="rpshare">ابعت تقرير النهارده</button></div><div class="card"><b>آخر البيعات</b>${ss.slice(-8).reverse().map(s=>`<div class="row" style="margin-top:8px"><span>${new Date(s.ts).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})} · ${s.items.map(i=>esc(i.name)+"×"+AR(i.qty)).join("، ")}</span><b>${money(s.total)}</b></div>`).join("")||"لسه مفيش بيع"}</div>`+'<button class="btn sec" id="imp2">استرجاع نسخة احتياطية</button><input type="file" id="file" accept=".json" style="display:none">';
+ $("#bk").textContent=lb?"آخر نسخة: "+new Date(lb).toLocaleDateString("ar-EG"):"لسه ما عملتش نسخة احتياطية";
+ $("#bkshare").onclick=shareBackup;$("#rpshare").onclick=shareReport;$("#imp2").onclick=restoreInput;bindRestore();
+}
+
+/* ---------- shop settings, invoices, CTA (Nile Work Labs) ---------- */
+const WF_KEY="57d3614e-e38a-4ecf-8c82-a371cb178fa7";
+const shop=()=>{try{return JSON.parse(localStorage.getItem("shop"))||{}}catch(e){return{}}};
+let cust="";
+function nextNo(){const n=(+localStorage.getItem("invNo")||0)+1;localStorage.setItem("invNo",n);return n}
+function showInvoice(s){
+ const sh=shop(),d=new Date(s.ts);
+ const rows=s.items.map((i,k)=>`<tr><td>${AR(k+1)}</td><td class="n">${esc(i.name)}</td><td>${AR(i.qty)}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join("");
+ $("#invprint").innerHTML=`<div class="bar"><button class="btn" id="ip_print">🖨 طباعة / حفظ PDF</button><button class="btn sec" id="ip_close">إغلاق</button></div>
+ <div class="sheet"><h1>${esc(sh.name||"فاتورة")}</h1>${sh.line?`<div style="text-align:center;font-size:15px">${esc(sh.line)}</div>`:""}
+ <div class="meta"><span>فاتورة رقم: <b>${AR(s.no||"")}</b></span><span>التاريخ: ${AR(d.toLocaleDateString("en-GB"))} ${AR(d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}</span></div>
+ ${s.cust?`<div class="meta"><span>العميل: ${esc(s.cust)}</span></div>`:""}
+ <table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>
+ <div class="tot">الإجمالي: ${money(s.total)}</div><div class="thx">شكراً لتعاملكم معنا</div></div>`;
+ $("#invprint").style.display="block";
+ $("#ip_close").onclick=()=>{$("#invprint").style.display="none"};
+ $("#ip_print").onclick=()=>window.print();
+}
+async function viewInv(){
+ const sh=shop(),ss=(await allSales()).slice().reverse().slice(0,40);
+ $("#main").innerHTML=`<div class="card"><b>بيانات المحل (بتظهر على الفاتورة)</b><label>اسم المحل</label><input id="s_name" value="${esc(sh.name||"")}"><label>العنوان أو رقم التليفون (اختياري)</label><input id="s_line" value="${esc(sh.line||"")}"><button class="btn" id="s_save">حفظ</button><small>البيانات دي بتتحفظ على موبايلك بس.</small></div>
+ <h3>آخر الفواتير</h3>`+(ss.length?ss.map(x=>`<div class="card row"><div><b>فاتورة ${AR(x.no||"-")}</b><br><small>${AR(new Date(x.ts).toLocaleDateString("en-GB"))}${x.cust?" · "+esc(x.cust):""}</small></div><div style="text-align:left">${money(x.total)}<br><button class="btn sec small" data-inv="${x.id}">عرض / طباعة</button></div></div>`).join(""):'<div class="card">لسه مفيش فواتير. من شاشة «بيع» ضيف منتجات ودوس «إصدار فاتورة وطباعة».</div>');
+ $("#s_save").onclick=()=>{localStorage.setItem("shop",JSON.stringify({name:$("#s_name").value.trim(),line:$("#s_line").value.trim()}));toast("اتحفظ")};
+ document.querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>showInvoice(ss.find(x=>x.id==b.dataset.inv)));
+}
+function ctaHtml(){return `<div class="cta"><p>عايز نسخة بشعار محلك وحساب الأرباح والمصاريف؟ بنجهزها لك خلال يومين.</p><button class="btn" id="ctabtn">اطلب نسخة مخصصة بشعار محلك وحساب الأرباح (750–1,250 ج)</button></div><div class="ft">مجاني · بيشتغل بدون إنترنت · بياناتك على موبايلك بس</div>`}
+function ctaDlg(){
+ $("#dlg").style.display="flex";
+ $("#dlgbox").innerHTML=`<h3>اطلب نسخة مخصصة (750–1,250 ج)</h3><div class="hint">نسخة بشعار محلك وحساب الأرباح. السعر النهائي حسب المطلوب. هنرد عليك ونتفق قبل أي دفع.</div>
+ <label>اسم المحل</label><input id="c_shop"><label>طريقة الرد عليك (رقم واتساب أو إيميل)</label><input id="c_contact" inputmode="email" dir="ltr" style="text-align:right"><label>تفاصيل (اختياري)</label><textarea id="c_note"></textarea>
+ <input type="text" id="c_bot" style="display:none" tabindex="-1" autocomplete="off">
+ <button class="btn" id="c_send">إرسال الطلب</button><button class="btn sec" id="c_cancel">إلغاء</button>`;
+ $("#c_cancel").onclick=()=>{$("#dlg").style.display="none"};
+ $("#c_send").onclick=async()=>{
+  const shopN=$("#c_shop").value.trim(),contact=norm($("#c_contact").value),note=$("#c_note").value.trim();
+  if(!shopN||!contact){toast("اكتب اسم المحل وطريقة الرد");return}
+  if($("#c_bot").value)return;
+  const req={shop:shopN,contact,note,ts:Date.now()};
+  $("#c_send").disabled=true;$("#c_send").textContent="بيتبعت...";
+  if(await sendReq(req)){$("#dlgbox").innerHTML='<h3>وصل طلبك ✔</h3><p>هنرد عليك على الوسيلة اللي كتبتها.</p><button class="btn" id="c_ok">تمام</button>';}
+  else{const q=JSON.parse(localStorage.getItem("ctaq")||"[]");q.push(req);localStorage.setItem("ctaq",JSON.stringify(q));$("#dlgbox").innerHTML='<h3>الطلب اتحفظ</h3><p>مفيش إنترنت دلوقتي. هيتبعت لوحده أول ما النت يرجع وإنت فاتح الصفحة.</p><button class="btn" id="c_ok">تمام</button>';}
+  $("#c_ok").onclick=()=>{$("#dlg").style.display="none"};
+ };
+}
+async function sendReq(r){
+ try{const res=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:WF_KEY,subject:"طلب نسخة مخصصة: "+r.shop,from_name:"أداة الفواتير",shop_name:r.shop,contact:r.contact,details:r.note||"-",sent_at:new Date(r.ts).toISOString(),botcheck:""})});
+  const j=await res.json();return !!(j&&j.success)}catch(e){return false}
+}
+async function flushQ(){const q=JSON.parse(localStorage.getItem("ctaq")||"[]");if(!q.length||!navigator.onLine)return;const left=[];for(const r of q){if(!(await sendReq(r)))left.push(r)}localStorage.setItem("ctaq",JSON.stringify(left))}
+addEventListener("online",flushQ);
+function render(){ return Promise.resolve(({sale:viewSale,prods:viewProds,inv:viewInv,today:viewToday})[tab]()).then(()=>{$("#main").insertAdjacentHTML("beforeend",ctaHtml());$("#ctabtn").onclick=ctaDlg}) }
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));render()});
+function net(){$("#net").textContent=navigator.onLine?"متصل":"أوفلاين، شغال عادي"}
+addEventListener("online",net);addEventListener("offline",net);net();
+open().then(()=>{render();keepAwake()});addEventListener("pointerdown",keepAwake,{once:true});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
