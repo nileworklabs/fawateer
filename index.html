@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="13-icon-512.png">
 <title>فواتير ومخزن المحل</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -101,16 +101,17 @@ function dayStart(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
 /* ---------- sale screen ---------- */
 async function viewSale(){
  const ps=await allProducts(); const by={};ps.forEach(p=>by[p.code]=p);
- let sum=0,html='<button class="btn" id="scanbtn">📷 امسح باركود</button>';
+ const EMPTY='<div class="card"><h3 style="margin-top:0">اطبع فاتورة وتابع مخزون محلك من موبايلك</h3><div class="step"><b>١</b><span>أضف منتجاتك مرة واحدة: الاسم والسعر والكمية.</span></div><div class="step"><b>٢</b><span>دوس على المنتج، واكتب اسم العميل لو عايز.</span></div><div class="step"><b>٣</b><span>دوس «إصدار فاتورة وطباعة»: بتتطبع أو بتتحفظ PDF، والمخزون ينقص لوحده.</span></div><div class="hint">مجاني. شغال من غير إنترنت. بياناتك على موبايلك بس.</div><button class="btn" id="firstp">+ أضف أول منتج</button></div>';
+ let sum=0,html=(ps.length?'':EMPTY)+'<button class="btn'+(ps.length?'':' sec')+'" id="scanbtn">📷 امسح باركود</button>';
  const lines=Object.keys(cart).filter(c=>by[c]);
  if(lines.length){html+='<div class="card">';
   for(const c of lines){const p=by[c],q=cart[c],pr=(ov[c]!=null?ov[c]:p.price);sum+=pr*q;
    html+=`<div class="row" style="margin:6px 0"><div>${esc(p.name)}<br><button class="btn sec small" data-pr="${esc(c)}" style="padding:4px 10px;font-size:15px;margin:2px 0">${money(pr)} ✎</button>${ov[c]!=null?' <small>(سعر خاص)</small>':''}${q>p.stock?'<br><span class="low">⚠ المخزون '+AR(p.stock)+' بس</span>':''}</div>
    <div class="qty"><button data-m="${esc(c)}">−</button><span>${AR(q)}</span><button data-p="${esc(c)}">+</button></div></div>`}
   html+=`<hr><div class="row"><b>الإجمالي</b><span class="total" id="carttotal">${money(sum)}</span></div>
-  <label>اسم العميل (اختياري)</label><input id="cust" value="${esc(cust)}"><button class="btn" id="invbtn">🧾 إصدار فاتورة وطباعة</button><button class="btn sec" id="done">تم البيع بدون فاتورة ✔</button><button class="btn sec" id="clear">إلغاء</button></div>`}
+  <label for="cust">اسم العميل (اختياري)</label><input id="cust" value="${esc(cust)}"><button class="btn" id="invbtn">إصدار فاتورة وطباعة</button><button class="btn sec" id="done">تم البيع بدون فاتورة ✔</button><button class="btn sec" id="clear">إلغاء</button></div>`}
  if(ps.length){html+='<h3>أو اختار منتج</h3><div class="grid">'+ps.map(p=>`<button data-add="${esc(p.code)}">${esc(p.name)}<small>${money(p.price)}</small></button>`).join("")+'</div>'}
- else html+='<div class="card"><h3 style="margin-top:0">أهلاً! جهّز أول منتج في دقيقة</h3><div class="step"><b>١</b><span>دوس «امسح باركود» ووجّه الكاميرا على علبة أي منتج.</span></div><div class="step"><b>٢</b><span>اكتب اسمه وسعره وكميته (مرة واحدة بس).</span></div><div class="step"><b>٣</b><span>بعد كده كل ما تمسح نفس الباركود بيتضاف للفاتورة لوحده.</span></div><div class="hint">التطبيق شغال من غير نت، والبيانات محفوظة على موبايلك بس.</div><button class="btn sec" id="firstp">+ أضف منتج بدون باركود</button></div>';
+
  $("#main").innerHTML=html;
  $("#scanbtn").onclick=startScan;if($("#firstp"))$("#firstp").onclick=()=>productForm({},true);
  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addToCart(b.dataset.add));
@@ -119,7 +120,7 @@ async function viewSale(){
  document.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>priceDlg(b.dataset.pr,by[b.dataset.pr]));if($("#done")){$("#done").onclick=()=>checkout(false);$("#invbtn").onclick=()=>checkout(true);$("#cust").oninput=e=>{cust=e.target.value}} if($("#clear"))$("#clear").onclick=()=>{cart={};ov={};render()};
 }
 function addToCart(code){cart[code]=(cart[code]||0)+1;render()}
-function priceDlg(c,p){$("#dlg").style.display="flex";$("#dlgbox").innerHTML=`<h3>${esc(p.name)}</h3><div>السعر العادي: ${money(p.price)}. التغيير هنا للبيعة دي بس ومش بيغيّر المنتج.</div><label>سعر القطعة دلوقتي</label><input id="po" inputmode="decimal" value="${ov[c]!=null?ov[c]:p.price}"><button class="btn" id="po_ok">تطبيق</button><button class="btn sec" id="po_reset">الرجوع للسعر العادي</button>`;
+function priceDlg(c,p){$("#dlg").style.display="flex";$("#dlgbox").innerHTML=`<h3>${esc(p.name)}</h3><div>السعر العادي: ${money(p.price)}. التغيير هنا للبيعة دي بس ومش بيغيّر المنتج.</div><label for="po">سعر القطعة دلوقتي</label><input id="po" inputmode="decimal" value="${ov[c]!=null?ov[c]:p.price}"><button class="btn" id="po_ok">تطبيق</button><button class="btn sec" id="po_reset">الرجوع للسعر العادي</button>`;
  $("#po_ok").onclick=()=>{const v=parseFloat(norm($("#po").value));if(isNaN(v)||v<0){toast("اكتب سعر صحيح");return}ov[c]=v;$("#dlg").style.display="none";render()};
  $("#po_reset").onclick=()=>{delete ov[c];$("#dlg").style.display="none";render()}}
 async function checkout(inv){
@@ -191,11 +192,11 @@ async function viewProds(){
 function productForm(p,isNew,unk){
  $("#dlg").style.display="flex";
  $("#dlgbox").innerHTML=`<h3>${isNew&&!p.name?'منتج جديد':'تعديل منتج'}</h3>${unk?'<div class="hint">الباركود ده لسه مش متسجل. اكتب اسم المنتج وسعره مرة واحدة، وبعد كده هيتقرأ لوحده.</div>':''}
- <label>الاسم</label><input id="f_name" value="${esc(p.name||"")}">
- <label>الباركود (اكتبه أو امسحه)</label><input id="f_code" inputmode="numeric" value="${esc(p.code||"")}" ${isNew?"":"readonly"}>
- <label>سعر البيع (جنيه)</label><input id="f_price" inputmode="decimal" value="${p.price??""}">
- <label>الكمية في المخزون</label><input id="f_stock" inputmode="numeric" value="${p.stock??""}">
- <label>نبهني لما الكمية توصل لـ</label><input id="f_low" inputmode="numeric" value="${p.low??5}">
+ <label for="f_name">الاسم</label><input id="f_name" value="${esc(p.name||"")}">
+ <label for="f_code">الباركود (اكتبه أو امسحه)</label><input id="f_code" inputmode="numeric" value="${esc(p.code||"")}" ${isNew?"":"readonly"}>
+ <label for="f_price">سعر البيع (جنيه)</label><input id="f_price" inputmode="decimal" value="${p.price??""}">
+ <label for="f_stock">الكمية في المخزون</label><input id="f_stock" inputmode="numeric" value="${p.stock??""}">
+ <label for="f_low">نبهني لما الكمية توصل لـ</label><input id="f_low" inputmode="numeric" value="${p.low??5}">
  <button class="btn" id="f_save">حفظ</button><button class="btn sec" id="f_cancel">إلغاء</button>${isNew?"":'<button class="btn red" id="f_del">حذف المنتج</button>'}`;
  $("#f_cancel").onclick=()=>{$("#dlg").style.display="none"};
  if($("#f_del"))$("#f_del").onclick=async()=>{if(confirm("تحذف المنتج؟")){await delProduct(p.code);$("#dlg").style.display="none";render()}};
@@ -246,9 +247,9 @@ function nextNo(){const n=(+localStorage.getItem("invNo")||0)+1;localStorage.set
 function showInvoice(s){
  const sh=shop(),d=new Date(s.ts);
  const rows=s.items.map((i,k)=>`<tr><td>${AR(k+1)}</td><td class="n">${esc(i.name)}</td><td>${AR(i.qty)}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join("");
- $("#invprint").innerHTML=`<div class="bar"><button class="btn" id="ip_print">🖨 طباعة / حفظ PDF</button><button class="btn sec" id="ip_close">إغلاق</button></div>
+ $("#invprint").innerHTML=`<div class="bar"><button class="btn" id="ip_print">طباعة / حفظ PDF</button><button class="btn sec" id="ip_close">إغلاق</button></div>
  <div class="sheet"><h1>${esc(sh.name||"فاتورة")}</h1>${sh.line?`<div style="text-align:center;font-size:15px">${esc(sh.line)}</div>`:""}
- <div class="meta"><span>فاتورة رقم: <b>${AR(s.no||"")}</b></span><span>التاريخ: ${AR(d.toLocaleDateString("en-GB"))} ${AR(d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}</span></div>
+ <div class="meta"><span>فاتورة رقم: <b>${AR(s.no||"")}</b></span><span>التاريخ: ${d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})} ${d.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}</span></div>
  ${s.cust?`<div class="meta"><span>العميل: ${esc(s.cust)}</span></div>`:""}
  <table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${rows}</tbody></table>
  <div class="tot">الإجمالي: ${money(s.total)}</div><div class="thx">شكراً لتعاملكم معنا</div></div>`;
@@ -258,8 +259,8 @@ function showInvoice(s){
 }
 async function viewInv(){
  const sh=shop(),ss=(await allSales()).slice().reverse().slice(0,40);
- $("#main").innerHTML=`<div class="card"><b>بيانات المحل (بتظهر على الفاتورة)</b><label>اسم المحل</label><input id="s_name" value="${esc(sh.name||"")}"><label>العنوان أو رقم التليفون (اختياري)</label><input id="s_line" value="${esc(sh.line||"")}"><button class="btn" id="s_save">حفظ</button><small>البيانات دي بتتحفظ على موبايلك بس.</small></div>
- <h3>آخر الفواتير</h3>`+(ss.length?ss.map(x=>`<div class="card row"><div><b>فاتورة ${AR(x.no||"-")}</b><br><small>${AR(new Date(x.ts).toLocaleDateString("en-GB"))}${x.cust?" · "+esc(x.cust):""}</small></div><div style="text-align:left">${money(x.total)}<br><button class="btn sec small" data-inv="${x.id}">عرض / طباعة</button></div></div>`).join(""):'<div class="card">لسه مفيش فواتير. من شاشة «بيع» ضيف منتجات ودوس «إصدار فاتورة وطباعة».</div>');
+ $("#main").innerHTML=`<div class="card"><b>بيانات المحل (بتظهر على الفاتورة)</b><label for="s_name">اسم المحل</label><input id="s_name" value="${esc(sh.name||"")}"><label for="s_line">العنوان أو رقم التليفون (اختياري)</label><input id="s_line" value="${esc(sh.line||"")}"><button class="btn" id="s_save">حفظ</button><small>البيانات دي بتتحفظ على موبايلك بس.</small></div>
+ <h3>آخر الفواتير</h3>`+(ss.length?ss.map(x=>`<div class="card row"><div><b>فاتورة ${AR(x.no||"-")}</b><br><small>${new Date(x.ts).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}${x.cust?" · "+esc(x.cust):""}</small></div><div style="text-align:left">${money(x.total)}<br><button class="btn sec small" data-inv="${x.id}">عرض / طباعة</button></div></div>`).join(""):'<div class="card">لسه مفيش فواتير. من شاشة «بيع» ضيف منتجات ودوس «إصدار فاتورة وطباعة».</div>');
  $("#s_save").onclick=()=>{localStorage.setItem("shop",JSON.stringify({name:$("#s_name").value.trim(),line:$("#s_line").value.trim()}));toast("اتحفظ")};
  document.querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>showInvoice(ss.find(x=>x.id==b.dataset.inv)));
 }
@@ -267,7 +268,7 @@ function ctaHtml(){return `<div class="cta"><p>عايز نسخة بشعار مح
 function ctaDlg(){
  $("#dlg").style.display="flex";
  $("#dlgbox").innerHTML=`<h3>اطلب نسخة مخصصة (750–1,250 ج)</h3><div class="hint">نسخة بشعار محلك وحساب الأرباح. السعر النهائي حسب المطلوب. هنرد عليك ونتفق قبل أي دفع.</div>
- <label>اسم المحل</label><input id="c_shop"><label>طريقة الرد عليك (رقم واتساب أو إيميل)</label><input id="c_contact" inputmode="email" dir="ltr" style="text-align:right"><label>تفاصيل (اختياري)</label><textarea id="c_note"></textarea>
+ <label for="c_shop">اسم المحل</label><input id="c_shop"><label for="c_contact">طريقة الرد عليك (رقم واتساب أو إيميل)</label><input id="c_contact" inputmode="email" dir="ltr" style="text-align:right"><label for="c_note">تفاصيل (اختياري)</label><textarea id="c_note"></textarea>
  <input type="text" id="c_bot" style="display:none" tabindex="-1" autocomplete="off">
  <button class="btn" id="c_send">إرسال الطلب</button><button class="btn sec" id="c_cancel">إلغاء</button>`;
  $("#c_cancel").onclick=()=>{$("#dlg").style.display="none"};
