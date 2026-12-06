@@ -1,4 +1,13 @@
-const C='fawateer-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','13-icon-512.png'])).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>{const n=fetch(e.request).then(x=>{if(x&&x.ok){const y=x.clone();caches.open(C).then(c=>c.put(e.request,y))}return x}).catch(()=>r);return r||n}))});
+/* self-destruct: this site moved to https://fawateer-s5m.pages.dev/ */
+self.addEventListener('install',function(){self.skipWaiting()});
+self.addEventListener('activate',function(e){
+  e.waitUntil((async function(){
+    try{
+      var ks=await caches.keys();
+      await Promise.all(ks.map(function(k){return caches.delete(k)}));
+      await self.registration.unregister();
+      var cs=await self.clients.matchAll({type:'window'});
+      cs.forEach(function(c){try{c.navigate(c.url)}catch(x){}});
+    }catch(x){}
+  })());
+});
