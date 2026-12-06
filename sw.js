@@ -1,4 +1,4 @@
-/* self-destruct: this site moved to https://fawateer-s5m.pages.dev/ */
+/* self-destruct: this site moved to https://nileworklabs.pages.dev/ */
 self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){
   e.waitUntil((async function(){
